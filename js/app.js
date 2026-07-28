@@ -163,6 +163,9 @@ const EXPERIENCE = [
       'Designed and built BIOMS as sole full-stack developer for a UPLB research team, replacing their Word-document field workflow with a Laravel/Livewire system now used by researchers and foresters across four mining rehabilitation sites.',
       'Engineered a live ecological analytics module computing Importance Values and ten diversity indices (Shannon, Simpson, Chao-1, and more) directly from raw plot data, validating results against PAST — the standard professional ecology software — and catching an error in the team\'s prior manual spreadsheet calculations.',
       'Built an offline-first PWA capture mode with GPS/photo logging and background sync for zero-connectivity fieldwork, and migrated the database from MySQL to PostgreSQL to support upcoming geospatial mapping.',
+      'Built a propagation and nursery-tracking module modeling the team\'s seed, cutting, and wildling record sheets, automating germination and survival-rate calculations that were previously done by hand.',
+      'Implemented role-based access control (user/admin/superadmin) with a full audit log, plus database backup/restore tooling and cross-domain dashboards with bookmarks and recently-viewed items.',
+      'Designed bulk Excel import with fuzzy species-name matching and a flagged-review queue so unmatched records are never silently dropped, alongside Excel/Word/PDF exports and a searchable, Pinterest-style photo gallery across all field photos.',
     ],
   },
   {
