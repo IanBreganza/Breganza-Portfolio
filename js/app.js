@@ -148,7 +148,7 @@ const PROJECTS = [
     title:          'PMS: Project Management System',
     description:    'A web-based project management system built during a software development internship at DOST-FPRDI. Streamlines internal project tracking with features including digital signature integration, certificate validation, and PDF export. Built with Laravel and MySQL, it replaced manual document workflows for a government research institution.',
     tech_stack:     ['Laravel', 'MySQL', 'Bootstrap', 'PHP', 'OPENSSL'],
-    priority_score: 9,
+    priority_score: 7,
     external_link:  null,
   },
 ];
