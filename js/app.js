@@ -118,7 +118,7 @@ const PROJECTS = [
   {
     title:          'BIOMS: Biodiversity Inventory and Observation Management System',
     description:    'A full-stack research data platform built solo for a UPLB research team, replacing their old Word-document workflow for monitoring vegetation and species across four mining rehabilitation sites (Dinapigue, Manicani, Taganito, Tagana-an). It spans phenology tracking with bulk Excel import and fuzzy species matching, quantitative vegetation-plot analytics that compute ecological diversity indices (Shannon, Simpson, Chao-1, and more) live from raw survey data, and a propagation/nursery module that automates germination and survival-rate tracking. The diversity-index calculations were independently validated against PAST, the standard professional ecology software, catching an error in the team\'s prior manual calculations along the way. It installs as a PWA for fully offline field data capture with GPS and photo logging that syncs once back online, backed by role-based access control and a full audit log.',
-    tech_stack:     ['Laravel', 'Livewire', 'PostgreSQL', 'Tailwind CSS'],
+    tech_stack:     ['Laravel', 'PHP', 'Livewire', 'Alpine.js', 'PostgreSQL', 'Tailwind CSS', 'PhpSpreadsheet', 'PhpWord', 'Dompdf', 'RBAC', 'IUCN Red List API'],
     priority_score: 9,
     status:         'in-development',
     external_link:  null,
@@ -147,8 +147,8 @@ const PROJECTS = [
   {
     title:          'PMS: Project Management System',
     description:    'A web-based project management system built during a software development internship at DOST-FPRDI. Streamlines internal project tracking with features including digital signature integration, certificate validation, and PDF export. Built with Laravel and MySQL, it replaced manual document workflows for a government research institution.',
-    tech_stack:     ['Laravel', 'MySQL', 'Bootstrap', 'PHP', 'OPENSSL'],
-    priority_score: 7,
+    tech_stack:     ['Laravel', 'PHP', 'MySQL', 'Bootstrap', 'OpenSSL', 'PNPKI', 'Dompdf'],
+    priority_score: 8,
     external_link:  null,
   },
 ];
