@@ -116,9 +116,9 @@ document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
 // ── Hardcoded data ───────────────────────────────────────────────
 const PROJECTS = [
   {
-    title:          'BIOMS — Biodiversity Inventory and Observation Monitoring System',
-    description:    'A web-based system built for the UPLB Metallophytes Research Team to replace their Excel/Word-based field data workflow. Tracks the phenology (flowering and fruiting behavior) of native metallophyte species inside a DMC mining tenement, with features for monthly observation reports, GPS coordinate mapping, species management, and a seed propagation pipeline covering fruit collection, seed extraction, planting, germination tracking, and individual seedling growth monitoring — spanning 4 active mining sites (Dinapigue, Manicani, Tagana-an, Taganito) and the UPLB lab. Role: sole contracted developer, handling the full stack from ERD and database design through to Laravel implementation and deployment.',
-    tech_stack:     ['Laravel', 'PHP', 'MySQL'],
+    title:          'BIOMS — Biodiversity Inventory and Observation Management System',
+    description:    'A full-stack research data platform built solo for a UPLB research team, replacing their old Word-document workflow for monitoring vegetation and species across four mining rehabilitation sites (Dinapigue, Manicani, Taganito, Tagana-an). Spans phenology tracking with bulk Excel import and fuzzy species matching, quantitative vegetation-plot analytics that compute ecological diversity indices (Shannon, Simpson, Chao-1, and more) live from raw survey data — independently validated against PAST, the standard professional ecology software, catching an error in the team\'s prior manual calculations along the way — and a propagation/nursery module that automates germination and survival-rate tracking. Installable as a PWA for fully offline field data capture with GPS and photo logging that syncs once back online, backed by role-based access control and a full audit log.',
+    tech_stack:     ['Laravel', 'Livewire', 'PostgreSQL', 'Tailwind CSS'],
     priority_score: 9,
     status:         'in-development',
     external_link:  null,
@@ -160,9 +160,9 @@ const EXPERIENCE = [
     location:         'Los Baños, Laguna',
     date_range:       'June 2026 – Present',
     responsibilities: [
-      'Contracted as sole full-stack developer to design and build BIOMS — a Laravel-based system that replaces Excel/Word field data workflows for the UPLB Metallophytes Research Team.',
-      'Architected the complete data model (ERD and migrations) and implemented modules for species management, monthly phenology observation reports, GPS coordinate logging, and a multi-stage seed propagation pipeline spanning 4 mining sites and the UPLB lab.',
-      'Managing active deployment and iterative development across Dinapigue, Manicani, Tagana-an, and Taganito field sites.',
+      'Designed and built BIOMS as sole full-stack developer for a UPLB research team, replacing their Word-document field workflow with a Laravel/Livewire system now used by researchers and foresters across four mining rehabilitation sites.',
+      'Engineered a live ecological analytics module computing Importance Values and ten diversity indices (Shannon, Simpson, Chao-1, and more) directly from raw plot data, validating results against PAST — the standard professional ecology software — and catching an error in the team\'s prior manual spreadsheet calculations.',
+      'Built an offline-first PWA capture mode with GPS/photo logging and background sync for zero-connectivity fieldwork, and migrated the database from MySQL to PostgreSQL to support upcoming geospatial mapping.',
     ],
   },
   {
