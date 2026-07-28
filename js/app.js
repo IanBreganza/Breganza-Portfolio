@@ -174,6 +174,7 @@ const EXPERIENCE = [
     location:         'Los Baños, Laguna',
     date_range:       'March 2026 – May 2026',
     responsibilities: [
+      'Engaged by a team of Electrical Engineering students as the freelance developer for their undergraduate thesis, delivering the system ahead of their thesis defense.',
       'Built and deployed an end-to-end face recognition attendance system on a Raspberry Pi 4, delivering a working production tool that logs attendance automatically via live camera feed.',
       'Achieved 100% face detection rate (3,941/3,941 test images, 0 misses) using YOLOv5n-Face, and 96.5% face recognition accuracy (99.74% precision, 96.74% recall) across 20 individuals using ArcFace embeddings, validated under varied lighting and occlusion conditions.',
       'Refactored the pipeline architecture to expose face recognition through backend APIs, enabling integration with a web-based attendance interface requested by the client.',
