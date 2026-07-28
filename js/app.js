@@ -116,8 +116,8 @@ document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
 // ── Hardcoded data ───────────────────────────────────────────────
 const PROJECTS = [
   {
-    title:          'BIOMS — Biodiversity Inventory and Observation Management System',
-    description:    'A full-stack research data platform built solo for a UPLB research team, replacing their old Word-document workflow for monitoring vegetation and species across four mining rehabilitation sites (Dinapigue, Manicani, Taganito, Tagana-an). Spans phenology tracking with bulk Excel import and fuzzy species matching, quantitative vegetation-plot analytics that compute ecological diversity indices (Shannon, Simpson, Chao-1, and more) live from raw survey data — independently validated against PAST, the standard professional ecology software, catching an error in the team\'s prior manual calculations along the way — and a propagation/nursery module that automates germination and survival-rate tracking. Installable as a PWA for fully offline field data capture with GPS and photo logging that syncs once back online, backed by role-based access control and a full audit log.',
+    title:          'BIOMS: Biodiversity Inventory and Observation Management System',
+    description:    'A full-stack research data platform built solo for a UPLB research team, replacing their old Word-document workflow for monitoring vegetation and species across four mining rehabilitation sites (Dinapigue, Manicani, Taganito, Tagana-an). It spans phenology tracking with bulk Excel import and fuzzy species matching, quantitative vegetation-plot analytics that compute ecological diversity indices (Shannon, Simpson, Chao-1, and more) live from raw survey data, and a propagation/nursery module that automates germination and survival-rate tracking. The diversity-index calculations were independently validated against PAST, the standard professional ecology software, catching an error in the team\'s prior manual calculations along the way. It installs as a PWA for fully offline field data capture with GPS and photo logging that syncs once back online, backed by role-based access control and a full audit log.',
     tech_stack:     ['Laravel', 'Livewire', 'PostgreSQL', 'Tailwind CSS'],
     priority_score: 9,
     status:         'in-development',
@@ -125,13 +125,13 @@ const PROJECTS = [
   },
   {
     title:          'Dipterocarp Species Classifier',
-    description:    'A deep-learning system for automated identification of Philippine Dipterocarp tree species from leaf imagery. Built as an undergraduate thesis, it uses a CNN trained on a custom dataset sourced from Mount Makiling\'s forest reserve, achieving high classification accuracy and leveraging Grad-CAM for explainable AI visualizations — turning field photography into a non-invasive alternative to manual tree inventory.',
+    description:    'A deep-learning system for automated identification of Philippine Dipterocarp tree species from leaf imagery. Built as an undergraduate thesis, it uses a CNN trained on a custom dataset sourced from Mount Makiling\'s forest reserve, achieving high classification accuracy and leveraging Grad-CAM for explainable AI visualizations that turn field photography into a non-invasive alternative to manual tree inventory.',
     tech_stack:     ['Python', 'TensorFlow', 'Keras', 'CNN', 'OpenCV', 'Grad-CAM'],
     priority_score: 9,
     external_link:  null,
   },
   {
-    title:          'ArcLight — Edge-AI Face Recognition',
+    title:          'ArcLight: Edge-AI Face Recognition',
     description:    'A real-time face recognition system designed for resource-constrained environments. Combines YOLOv5 for fast face detection with ArcFace embeddings for high-accuracy identity verification, deployed on a Raspberry Pi. Built as a freelance engagement to bring biometric access control to settings without cloud connectivity.',
     tech_stack:     ['Python', 'YOLOv5', 'ArcFace', 'Raspberry Pi', 'Edge AI'],
     priority_score: 7,
@@ -145,7 +145,7 @@ const PROJECTS = [
     external_link:  null,
   },
   {
-    title:          'PMS — Project Management System',
+    title:          'PMS: Project Management System',
     description:    'A web-based project management system built during a software development internship at DOST-FPRDI. Streamlines internal project tracking with features including digital signature integration, certificate validation, and PDF export. Built with Laravel and MySQL, it replaced manual document workflows for a government research institution.',
     tech_stack:     ['Laravel', 'MySQL', 'Bootstrap', 'PHP', 'OPENSSL'],
     priority_score: 9,
@@ -156,12 +156,12 @@ const PROJECTS = [
 const EXPERIENCE = [
   {
     role:             'Contract Software Developer',
-    company:          'UPLB — University of the Philippines Los Baños',
+    company:          'UPLB, University of the Philippines Los Baños',
     location:         'Los Baños, Laguna',
     date_range:       'June 2026 – Present',
     responsibilities: [
       'Designed and built BIOMS as sole full-stack developer for a UPLB research team, replacing their Word-document field workflow with a Laravel/Livewire system now used by researchers and foresters across four mining rehabilitation sites.',
-      'Engineered a live ecological analytics module computing Importance Values and ten diversity indices (Shannon, Simpson, Chao-1, and more) directly from raw plot data, validating results against PAST — the standard professional ecology software — and catching an error in the team\'s prior manual spreadsheet calculations.',
+      'Engineered a live ecological analytics module computing Importance Values and ten diversity indices (Shannon, Simpson, Chao-1, and more) directly from raw plot data, validating results against PAST, the standard professional ecology software, and catching an error in the team\'s prior manual spreadsheet calculations.',
       'Built an offline-first PWA capture mode with GPS/photo logging and background sync for zero-connectivity fieldwork, and migrated the database from MySQL to PostgreSQL to support upcoming geospatial mapping.',
       'Built a propagation and nursery-tracking module modeling the team\'s seed, cutting, and wildling record sheets, automating germination and survival-rate calculations that were previously done by hand.',
       'Implemented role-based access control (user/admin/superadmin) with a full audit log, plus database backup/restore tooling and cross-domain dashboards with bookmarks and recently-viewed items.',
@@ -175,7 +175,7 @@ const EXPERIENCE = [
     date_range:       'March 2026 – May 2026',
     responsibilities: [
       'Built and deployed an end-to-end face recognition attendance system on a Raspberry Pi 4, delivering a working production tool that logs attendance automatically via live camera feed.',
-      'Achieved 100% face detection rate (3,941/3,941 test images, 0 misses) using YOLOv5n-Face, and 96.5% face recognition accuracy (99.74% precision, 96.74% recall) across 20 individuals using ArcFace embeddings — validated under varied lighting and occlusion conditions.',
+      'Achieved 100% face detection rate (3,941/3,941 test images, 0 misses) using YOLOv5n-Face, and 96.5% face recognition accuracy (99.74% precision, 96.74% recall) across 20 individuals using ArcFace embeddings, validated under varied lighting and occlusion conditions.',
       'Refactored the pipeline architecture to expose face recognition through backend APIs, enabling integration with a web-based attendance interface requested by the client.',
     ],
   },
@@ -185,7 +185,7 @@ const EXPERIENCE = [
     location:         'UPLB, Los Baños, Laguna',
     date_range:       'Dec 2025 – Feb 2026',
     responsibilities: [
-      'Built the PNPKI digital certificate management module for ~50 employees — tracking PEM/CERT/P12 expiration dates and automating signature insertion into PDF reports, eliminating manual signing across a 4-signatory approval chain per quarterly report.',
+      'Built the PNPKI digital certificate management module for ~50 employees, tracking PEM/CERT/P12 expiration dates and automating signature insertion into PDF reports, eliminating manual signing across a 4-signatory approval chain per quarterly report.',
       'Implemented password security enhancements for the internal project monitoring system.',
       'Designed and delivered a system onboarding workshop for ~50 senior stakeholders including department heads, executives, and scientists.',
     ],
@@ -387,7 +387,7 @@ function loadCertificates() {
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/>
           </svg>
         </div>
-        <p class="text-text-secondary text-sm">Certifications in progress — check back soon.</p>
+        <p class="text-text-secondary text-sm">Certifications in progress. Check back soon.</p>
       </div>`;
     return;
   }
