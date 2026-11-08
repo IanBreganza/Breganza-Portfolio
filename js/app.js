@@ -123,8 +123,8 @@ const PROJECTS = [
     external_link:  null,
   },
   {
-    title:          'UBIOMS: Biodiversity Inventory and Observation Management System',
-    description:    'A full-stack research data platform built solo for a UPLB research team, replacing their Word-document and spreadsheet workflow for botanical monitoring across four mining rehabilitation sites. It covers phenology reports with species matching and a flagged-import review queue; vegetation-plot censuses that compute importance values and diversity indices (Shannon, Simpson, Brillouin, Fisher\'s alpha, Chao-1) validated against PAST, the standard professional ecology software; a propagation and nursery module with germination trials and a computed Maguire speed index; a herbarium inventory; and a PostGIS-backed occurrence map. Two installable, offline-capable PWAs handle field capture with GPS, an in-app camera and photo compression, syncing safely once back online. The diversity math also runs on the device, through a JavaScript port that the test suite checks against the PHP version. It is backed by a fail-closed four-role access gate and about 2,000 automated tests.',
+    title:          'U-BIOMS: Ultramafic Biodiversity Inventory and Observation Monitoring System',
+    description:    'A full-stack research data platform built solo for a UPLB research team, replacing their Word-document and spreadsheet workflow for botanical monitoring across four mining rehabilitation sites. It covers phenology reports with species matching and a flagged-import review queue; vegetation-plot censuses that compute importance values and diversity indices (Shannon, Simpson, Brillouin, Fisher\'s alpha, Chao-1) validated against PAST, the standard professional ecology software; a propagation and nursery module with germination trials and a computed Maguire speed index; a herbarium inventory; and a PostGIS-backed occurrence map. Two installable, offline-capable PWAs handle field capture with GPS, an in-app camera and photo compression, syncing safely once back online. The diversity math also runs on the device, through a JavaScript port that the test suite checks against the PHP version. It is backed by a fail-closed four-role access gate and 2,150+ automated tests.',
     tech_stack:     ['Laravel', 'PHP', 'Livewire', 'Alpine.js', 'PostgreSQL', 'PostGIS', 'Tailwind CSS', 'Leaflet', 'Progressive Web Apps', 'PhpSpreadsheet', 'PhpWord', 'Dompdf', 'RBAC', 'IUCN Red List API'],
     priority_score: 9,
     status:         'live',
@@ -162,17 +162,17 @@ const PROJECTS = [
 
 const EXPERIENCE = [
   {
-    role:             'Contract Software Developer',
-    company:          'UPLB, University of the Philippines Los Baños',
+    role:             'Full-Stack Developer (Contract)',
+    company:          'UPLB Metallophytes Research Team',
     location:         'Los Baños, Laguna',
     date_range:       'July 2026 – October 2026',
     responsibilities: [
-      'Designed and built UBIOMS as sole full-stack developer for a UPLB research team, replacing their Word-document and spreadsheet field workflow with a Laravel 12 / Livewire 3 platform on PostgreSQL and PostGIS that is deployed and in use by the team (about 270 commits, 66 migrations).',
+      'Designed and built U-BIOMS as sole full-stack developer for a UPLB research team, replacing their Word-document and spreadsheet field workflow with a Laravel 12 / Livewire 3 platform on PostgreSQL and PostGIS that is deployed and in use by the team (about 270 commits, 66 migrations).',
       'Engineered a vegetation-plot analytics module for nested 20×20 m, 5×5 m and 1×1 m censuses, computing importance values and Shannon, Simpson, Brillouin, Fisher\'s alpha and Chao-1 indices in biased and unbiased modes, validated against PAST and matching the team\'s reference values exactly.',
       'Built two installable, offline-capable PWAs for phenology entries and whole-plot censuses, with an IndexedDB sync queue, GPS, an in-app camera and in-browser photo compression, syncing idempotently via client-generated UUIDs; diversity indices run on-device through a JavaScript port tested against the PHP implementation.',
       'Built a propagation and nursery module tracking seeds, cuttings and wildlings through germination trials and nursery checks with a computed Maguire speed index, plus a herbarium inventory, a PostGIS occurrence map with radius and bounding-box filters, and Excel, Word, PDF and KML exports.',
       'Implemented a fail-closed role gate across four roles (viewer, field staff, researcher, administrator) enforced at both route and component level, plus a trusted-proxy fix, immediate sign-out of deactivated users, scheduled backups with password-gated restore, and a full activity log.',
-      'Maintained about 2,000 passing automated tests (27,000 assertions) with CI running Pint and composer audit, and put every build task through an independent verification pass that re-runs the checks, catching bugs that passing tests missed, such as an edit form that silently wiped plot coordinates on save.',
+      'Maintained 2,150+ passing automated tests (27,000+ assertions) with CI running Pint and composer audit, and put every build task through an independent verification pass that re-runs the checks, catching bugs that passing tests missed, such as an edit form that silently wiped plot coordinates on save.',
     ],
   },
   {
