@@ -116,11 +116,18 @@ document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
 // ── Hardcoded data ───────────────────────────────────────────────
 const PROJECTS = [
   {
-    title:          'BIOMS: Biodiversity Inventory and Observation Management System',
-    description:    'A full-stack research data platform built solo for a UPLB research team, replacing their old Word-document workflow for monitoring vegetation and species across four mining rehabilitation sites (Dinapigue, Manicani, Taganito, Tagana-an). It spans phenology tracking with bulk Excel import and fuzzy species matching, quantitative vegetation-plot analytics that compute ecological diversity indices (Shannon, Simpson, Chao-1, and more) live from raw survey data, and a propagation/nursery module that automates germination and survival-rate tracking. The diversity-index calculations were independently validated against PAST, the standard professional ecology software, catching an error in the team\'s prior manual calculations along the way. It installs as a PWA for fully offline field data capture with GPS and photo logging that syncs once back online, backed by role-based access control and a full audit log.',
-    tech_stack:     ['Laravel', 'PHP', 'Livewire', 'Alpine.js', 'PostgreSQL', 'Tailwind CSS', 'PhpSpreadsheet', 'PhpWord', 'Dompdf', 'RBAC', 'IUCN Red List API'],
+    title:          'TAB Scroller',
+    description:    'A hands-free PDF tab viewer for fingerstyle guitarists. After a 3-second countdown, the tab scrolls by itself at the speed saved for each song, and a single key jumps forward a screenful or rewinds exactly one tab row. Rewind is row-aware because of a small computer-vision pass, with no ML library, that finds tab staves by scanning the rendered page for six evenly spaced lines while skipping 5-line notation staves. Playback runs on one tested state machine, folders are linked from disk without uploading or copying anything, and the core logic was built test-first.',
+    tech_stack:     ['TypeScript', 'Vite', 'pdf.js', 'File System Access API', 'IndexedDB', 'Vitest'],
+    priority_score: 6,
+    external_link:  null,
+  },
+  {
+    title:          'UBIOMS: Biodiversity Inventory and Observation Management System',
+    description:    'A full-stack research data platform built solo for a UPLB research team, replacing their Word-document and spreadsheet workflow for botanical monitoring across four mining rehabilitation sites. It covers phenology reports with species matching and a flagged-import review queue; vegetation-plot censuses that compute importance values and diversity indices (Shannon, Simpson, Brillouin, Fisher\'s alpha, Chao-1) validated against PAST, the standard professional ecology software; a propagation and nursery module with germination trials and a computed Maguire speed index; a herbarium inventory; and a PostGIS-backed occurrence map. Two installable, offline-capable PWAs handle field capture with GPS, an in-app camera and photo compression, syncing safely once back online. The diversity math also runs on the device, through a JavaScript port that the test suite checks against the PHP version. It is backed by a fail-closed four-role access gate and about 2,000 automated tests.',
+    tech_stack:     ['Laravel', 'PHP', 'Livewire', 'Alpine.js', 'PostgreSQL', 'PostGIS', 'Tailwind CSS', 'Leaflet', 'Progressive Web Apps', 'PhpSpreadsheet', 'PhpWord', 'Dompdf', 'RBAC', 'IUCN Red List API'],
     priority_score: 9,
-    status:         'in-development',
+    status:         'live',
     external_link:  null,
   },
   {
@@ -158,14 +165,14 @@ const EXPERIENCE = [
     role:             'Contract Software Developer',
     company:          'UPLB, University of the Philippines Los Baños',
     location:         'Los Baños, Laguna',
-    date_range:       'June 2026 – Present',
+    date_range:       'July 2026 – October 2026',
     responsibilities: [
-      'Designed and built BIOMS as sole full-stack developer for a UPLB research team, replacing their Word-document field workflow with a Laravel/Livewire system now used by researchers and foresters across four mining rehabilitation sites.',
-      'Engineered a live ecological analytics module computing Importance Values and ten diversity indices (Shannon, Simpson, Chao-1, and more) directly from raw plot data, validating results against PAST, the standard professional ecology software, and catching an error in the team\'s prior manual spreadsheet calculations.',
-      'Built an offline-first PWA capture mode with GPS/photo logging and background sync for zero-connectivity fieldwork, and migrated the database from MySQL to PostgreSQL to support upcoming geospatial mapping.',
-      'Built a propagation and nursery-tracking module modeling the team\'s seed, cutting, and wildling record sheets, automating germination and survival-rate calculations that were previously done by hand.',
-      'Implemented role-based access control (user/admin/superadmin) with a full audit log, plus database backup/restore tooling and cross-domain dashboards with bookmarks and recently-viewed items.',
-      'Designed bulk Excel import with fuzzy species-name matching and a flagged-review queue so unmatched records are never silently dropped, alongside Excel/Word/PDF exports and a searchable, Pinterest-style photo gallery across all field photos.',
+      'Designed and built UBIOMS as sole full-stack developer for a UPLB research team, replacing their Word-document and spreadsheet field workflow with a Laravel 12 / Livewire 3 platform on PostgreSQL and PostGIS that is deployed and in use by the team (about 270 commits, 66 migrations).',
+      'Engineered a vegetation-plot analytics module for nested 20×20 m, 5×5 m and 1×1 m censuses, computing importance values and Shannon, Simpson, Brillouin, Fisher\'s alpha and Chao-1 indices in biased and unbiased modes, validated against PAST and matching the team\'s reference values exactly.',
+      'Built two installable, offline-capable PWAs for phenology entries and whole-plot censuses, with an IndexedDB sync queue, GPS, an in-app camera and in-browser photo compression, syncing idempotently via client-generated UUIDs; diversity indices run on-device through a JavaScript port tested against the PHP implementation.',
+      'Built a propagation and nursery module tracking seeds, cuttings and wildlings through germination trials and nursery checks with a computed Maguire speed index, plus a herbarium inventory, a PostGIS occurrence map with radius and bounding-box filters, and Excel, Word, PDF and KML exports.',
+      'Implemented a fail-closed role gate across four roles (viewer, field staff, researcher, administrator) enforced at both route and component level, plus a trusted-proxy fix, immediate sign-out of deactivated users, scheduled backups with password-gated restore, and a full activity log.',
+      'Maintained about 2,000 passing automated tests (27,000 assertions) with CI running Pint and composer audit, and put every build task through an independent verification pass that re-runs the checks, catching bugs that passing tests missed, such as an edit form that silently wiped plot coordinates on save.',
     ],
   },
   {
@@ -208,6 +215,7 @@ const SKILLS = [
   { name: 'PHP',                       category: 'Languages' },
   { name: 'Python',                    category: 'Languages' },
   { name: 'JavaScript',                category: 'Languages' },
+  { name: 'TypeScript',                category: 'Languages' },
   { name: 'SQL',                       category: 'Languages' },
   { name: 'HTML',                      category: 'Languages' },
   { name: 'CSS',                       category: 'Languages' },
@@ -215,6 +223,9 @@ const SKILLS = [
   { name: 'Livewire',                  category: 'Frameworks & Libraries' },
   { name: 'Alpine.js',                 category: 'Frameworks & Libraries' },
   { name: 'Tailwind CSS',              category: 'Frameworks & Libraries' },
+  { name: 'Blade',                     category: 'Frameworks & Libraries' },
+  { name: 'Leaflet',                   category: 'Frameworks & Libraries' },
+  { name: 'pdf.js',                    category: 'Frameworks & Libraries' },
   { name: 'Bootstrap',                 category: 'Frameworks & Libraries' },
   { name: 'PhpSpreadsheet',            category: 'Frameworks & Libraries' },
   { name: 'PhpWord',                   category: 'Frameworks & Libraries' },
@@ -224,14 +235,19 @@ const SKILLS = [
   { name: 'PostgreSQL',                category: 'Databases' },
   { name: 'PostGIS',                   category: 'Databases' },
   { name: 'MySQL',                     category: 'Databases' },
+  { name: 'IndexedDB',                 category: 'Databases' },
   { name: 'REST APIs',                 category: 'APIs & Security' },
   { name: 'IUCN Red List API',         category: 'APIs & Security' },
   { name: 'RBAC',                      category: 'APIs & Security' },
   { name: 'OpenSSL',                   category: 'APIs & Security' },
   { name: 'PNPKI',                     category: 'APIs & Security' },
+  { name: 'File System Access API',    category: 'APIs & Security' },
   { name: 'Git',                       category: 'Developer Tools' },
   { name: 'Linux',                     category: 'Developer Tools' },
   { name: 'VS Code',                   category: 'Developer Tools' },
+  { name: 'PHPUnit',                   category: 'Developer Tools' },
+  { name: 'Vitest',                    category: 'Developer Tools' },
+  { name: 'Vite',                      category: 'Developer Tools' },
   { name: 'Database Design',           category: 'Concepts' },
   { name: 'MVC',                       category: 'Concepts' },
   { name: 'REST API Design',           category: 'Concepts' },
@@ -239,6 +255,9 @@ const SKILLS = [
   { name: 'GIS',                       category: 'Concepts' },
   { name: 'Spatial SQL',               category: 'Concepts' },
   { name: 'Full-Stack Development',    category: 'Concepts' },
+  { name: 'Progressive Web Apps',      category: 'Concepts' },
+  { name: 'Offline-First Sync',        category: 'Concepts' },
+  { name: 'Automated Testing',         category: 'Concepts' },
 ];
 
 const CERTIFICATES = [];
@@ -268,6 +287,7 @@ function loadProjects() {
       : '';
     const badge = [
       isFeat                        ? `<span class="tag tag-green mb-3 inline-block">Featured</span>`        : '',
+      p.status === 'live'           ? `<span class="tag tag-green mb-3 inline-block"><span class="live-dot"></span>In Production</span>` : '',
       p.status === 'in-development' ? `<span class="tag tag-amber mb-3 inline-block">In Development</span>` : '',
     ].join(' ');
 
@@ -282,7 +302,8 @@ function loadProjects() {
   }).join('');
 
   const grid = document.createElement('div');
-  grid.className = 'grid md:grid-cols-2 lg:grid-cols-3 gap-6';
+  // Dense flow on 2-column screens fills the gap a wide card leaves beside a narrow one.
+  grid.className = 'grid md:grid-cols-2 lg:grid-cols-3 md:grid-flow-row-dense lg:grid-flow-row gap-6';
   grid.innerHTML = html;
 
   const scrollEl = document.createElement('div');
