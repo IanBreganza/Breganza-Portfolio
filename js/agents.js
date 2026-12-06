@@ -453,9 +453,15 @@
     entries.filter(e => e.isIntersecting).forEach(({ target }) => {
       observer.unobserve(target);
       const role = roleOf(target);
-      submit({ el: target, role, fallback: () => show(target), run: a => {
+      const strokes = [...target.querySelectorAll('path[data-draw]')];
+      submit({ el: target, role, fallback: () => { show(target); strokes.forEach(showStroke); }, run: a => {
         if (role === 'line') return trace(a, target);
         const building = build(a, target);
+        // Icons marked data-draw arrive blank; line.agent traces them in once the piece is built.
+        if (strokes.length) building.then(() => strokes.forEach(p => submit({
+          el: p.ownerSVGElement, role: 'line',
+          run: l => drawStroke(l, p, 1200), fallback: () => showStroke(p),
+        })));
         // As soon as Jarvis starts your name, call the Breganza duet in.
         if (target === NAME?.closest('h1')) heroFinale(building);
         return building;
@@ -619,6 +625,7 @@
   // Hide every piece now, but only start building once the loading screen is gone.
   const pieces = [...document.querySelectorAll(TARGETS)];
   pieces.forEach(el => el.classList.add('bp'));
+  document.querySelectorAll('path[data-draw]').forEach(hideStroke);
   // The hero orbs stay hidden until the Breganza duet creates them, and
   // "Breganza" itself is left blank for the duet (Jarvis types around it).
   Object.values(ORBS).forEach(o => o?.classList.add('orb-pending'));
