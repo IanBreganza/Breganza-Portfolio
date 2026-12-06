@@ -1,6 +1,6 @@
 // ── Loading screen ───────────────────────────────────────────────
-// The IMQB logo with a slim gradient progress line, and a small log of the
-// agents (js/roster.js) coming online one by one. At 100% the screen closes
+// The IMQB logo with a slim gradient progress line, and a small boot log of
+// system checks (the agents as a crew, plus Jarvis) printing one by one. At 100% the screen closes
 // into a circle at the center to reveal the site. window.pageReady resolves at
 // that moment, so the agents (js/agents.js) only start building once the site
 // is visible.
@@ -75,6 +75,38 @@
     log.appendChild(li);
   }
 
+  // The boot log: a terse system check in the spirit of an android boot
+  // sequence. Agents are reported as one crew; only Jarvis gets his own line.
+  // A few joke checks are drawn at random so each visit reads a little different.
+  const GREY = '#94a3b8', WARN = '#fbbf24';
+  const jarvis = roster.find(a => a.name === 'Jarvis');
+  const crew   = roster.length - (jarvis ? 1 : 0);
+  const QUIRKS = [
+    ['caffeine reserves', 'nominal'],
+    ['sleep schedule', 'ignored', WARN],
+    ['stray semicolons', '3 removed'],
+    ['imposter syndrome', 'suppressed'],
+    ['cursor calibration', 'OK'],
+    ['motivation core', 'charged'],
+    ['emotional inhibitors', 'engaged'],
+    ['unread notifications', '99+', WARN],
+    ['console.log residue', 'purged'],
+    ['merge conflicts', 'none detected'],
+  ].sort(() => Math.random() - 0.5);
+  const BOOT = [
+    ['system boot', 'OK'],
+    ['memory integrity', 'GREEN'],
+    QUIRKS[0],
+    ['visual output', 'OK'],
+    ['agents', `${crew} online`, null, '#60a5fa'],
+    QUIRKS[1],
+    jarvis && ['Jarvis', 'standing by', null, jarvis.color],
+    QUIRKS[2],
+    ['portfolio data', 'verified'],
+  ].filter(Boolean);
+  const bootLine = ([label, status, statusColor, dot = GREY]) =>
+    logLine(`<i></i><b>${label}</b><span${statusColor ? ` style="color:${statusColor}"` : ''}>${status}</span>`, dot);
+
   // Progress is worked out from the clock, not from frame counts, so it keeps
   // its pace even if the browser is busy and drops frames.
   function tick(now) {
@@ -97,19 +129,16 @@
     loader.style.setProperty('--p', p);
     setText(num, String(pct));
 
-    // Bring agents online evenly between 0% and 90%.
-    const due = roster.length ? Math.min(roster.length, Math.floor(pct / (90 / roster.length))) : 0;
-    while (online < due) {
-      const a = roster[online++];
-      logLine(`<i></i><b>${a.name}</b><span>online</span>`, a.color);
-    }
+    // Print the boot checks evenly between 0% and 90%.
+    const due = Math.min(BOOT.length, Math.floor(pct / (90 / BOOT.length)));
+    while (online < due) bootLine(BOOT[online++]);
 
     if (p >= 100) finish();
     else requestAnimationFrame(tick);
   }
 
   function finish() {
-    logLine('<i></i>all agents online, building site', '#e2e8f0');
+    logLine('<i></i>all systems green. commencing build', '#4ade80');
     loader.classList.add('is-done');           // progress line flares
     setTimeout(() => {
       loader.classList.add('is-leaving');      // screen closes into the center
