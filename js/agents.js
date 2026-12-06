@@ -17,12 +17,12 @@
     'section:not(#hero) h2', 'section:not(#hero) .reveal > p',
     '#about .avatar-placeholder', '#about .md\\:col-span-3 > p', '#story-toggle',
     'section:not(#hero) .card',
-    '.section-divider', '.timeline-line', '.timeline-dot',
+    '.section-divider', '.timeline-line', '.timeline-dot', '.edge-line',
   ].join(',');
 
   // Which kind of job an element is. It matches the specialist's role in roster.js.
   function roleOf(el) {
-    return el.matches('.section-divider, .timeline-line, .timeline-dot') ? 'line'
+    return el.matches('.section-divider, .timeline-line, .timeline-dot, .edge-line') ? 'line'
       : /^(H1|H2)$/.test(el.tagName) || el.matches('#navbar > div:first-child > a') ? 'lead'
       : el.closest('#navbar')                ? 'navbar'
       : el.closest('footer')                 ? 'footer'
@@ -183,7 +183,7 @@
   pinnedStage.className = 'agent-stage';
   pinnedLayer.appendChild(pinnedStage);
   document.body.appendChild(pinnedLayer);
-  const isPinned = el => !!el.closest('#navbar');
+  const isPinned = el => !!el.closest('#navbar, #to-top');
   const stageOf  = a => (a.pinned ? pinnedStage : stage);
   // Offsets from screen position to the agent's own coordinates.
   const sx = a => (a.pinned ? 0 : scrollX);
@@ -372,6 +372,42 @@
         { duration: ms, easing: 'linear' }).finished,
       slideTo(a, ex, ey, ms),
     ]);
+  }
+
+  // ── Drawing an SVG stroke by hand ──
+  // The stroke is hidden by pushing its dash pattern fully out of view, then
+  // pulled back in bit by bit while the cursor follows the pen tip.
+  // (A little extra hidden length so the rounded line end can't peek out as a dot.)
+  const HIDE_PAD = 2;
+  function hideStroke(path) {
+    const len = path.getTotalLength();
+    path.style.strokeDasharray = `${len} ${len + HIDE_PAD * 2}`;
+    path.style.strokeDashoffset = `${len + HIDE_PAD}`;
+  }
+  const showStroke = path => { path.style.strokeDashoffset = '0'; };
+
+  async function drawStroke(a, path, ms = 800) {
+    const len = path.getTotalLength();
+    // A point along the path, in the agent's coordinates.
+    const at = l => {
+      const p = new DOMPoint(path.getPointAtLength(l).x, path.getPointAtLength(l).y)
+        .matrixTransform(path.getScreenCTM());
+      return [p.x + sx(a), p.y + sy(a)];
+    };
+    wake(a);
+    await moveTo(a, ...at(0), 450);
+    const t0 = performance.now();
+    await new Promise(resolve => {
+      function frame(now) {
+        const t = Math.min(1, (now - t0) / ms);
+        const l = len * t;
+        path.style.strokeDashoffset = `${(len + HIDE_PAD) * (1 - t)}`;
+        [a.x, a.y] = at(l);
+        a.el.style.transform = `translate(${a.x}px, ${a.y}px)`;
+        if (t < 1) requestAnimationFrame(frame); else resolve();
+      }
+      requestAnimationFrame(frame);
+    });
   }
 
   async function build(a, el) {
@@ -590,4 +626,29 @@
   (window.pageReady || Promise.resolve()).then(() => {
     pieces.forEach(el => io.observe(el));
   });
+
+  // The back-to-top button is always "on screen" (it's fixed in the corner),
+  // just invisible until you reach the bottom. So instead of waiting for it to
+  // scroll into view, button.agent builds it the first time it's shown.
+  // Then line.agent draws the arrow inside it, stroke by stroke.
+  const toTop = document.getElementById('to-top');
+  const arrow = toTop?.querySelector('path');
+  if (toTop) {
+    toTop.classList.add('bp');
+    if (arrow) hideStroke(arrow);
+    const drawArrowJob = () => arrow && submit({
+      el: arrow.ownerSVGElement, role: 'line',
+      run: a => drawStroke(a, arrow), fallback: () => showStroke(arrow),
+    });
+    const watch = new MutationObserver(() => {
+      if (!toTop.classList.contains('show')) return;
+      watch.disconnect();
+      submit({
+        el: toTop, role: 'button',
+        run: async a => { await build(a, toTop); drawArrowJob(); },
+        fallback: () => { show(toTop); if (arrow) showStroke(arrow); },
+      });
+    });
+    watch.observe(toTop, { attributes: true, attributeFilter: ['class'] });
+  }
 })();

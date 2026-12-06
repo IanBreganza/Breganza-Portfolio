@@ -290,6 +290,18 @@ body::before {
 .form-input::placeholder { color: #4a5568; }
 
 /* ── Section divider ─────────────────────────────────────── */
+/* Navbar bottom edge and footer top edge, as real lines so an agent can trace them */
+.edge-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: #21293a;
+  pointer-events: none;
+}
+.edge-line-bottom { bottom: 0; }
+.edge-line-top    { top: 0; }
+
 .section-divider {
   height: 1px;
   background: linear-gradient(to right, transparent, #21293a, transparent);

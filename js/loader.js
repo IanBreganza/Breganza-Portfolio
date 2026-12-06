@@ -42,12 +42,25 @@
     removeEventListener('scroll', pinTop);
   };
 
-  const FILL_TIME   = 1300; // 0 → 90%
-  const FINISH_TIME = 220;  // 90 → 100% once the page has loaded
+  const FILL_TIME = 1400; // 0 → 100%, not counting pauses
+  const EASE      = 1.5;  // gentle slow-down toward the end
   const t0 = performance.now();
   let loaded = false;
-  let finishStart = null, finishFrom = 0;
   let online = 0;
+
+  // A random "stutter": usually one short pause somewhere between 20% and 90%,
+  // and about 1 time in 5 a second one, kept well apart from the first.
+  const stalls = [];
+  const pauseCount = Math.random() < 0.2 ? 2 : 1;
+  while (stalls.length < pauseCount) {
+    const at = 20 + Math.random() * 70;
+    if (stalls.every(st => Math.abs(st.at - at) >= 20)) {
+      stalls.push({ at, ms: 250 + Math.random() * 300 });
+    }
+  }
+  stalls.sort((x, y) => x.at - y.at);
+  // When (in un-paused time) the bar reaches each pause point.
+  stalls.forEach(st => { st.time = FILL_TIME * (1 - Math.pow(1 - st.at / 100, 1 / EASE)); });
   addEventListener('load', () => { loaded = true; });
   setTimeout(() => { loaded = true; }, 4000); // never hang on a slow asset
 
@@ -67,16 +80,17 @@
   function tick(now) {
     // A frame's timestamp can be slightly earlier than t0, so never go below 0.
     const elapsed = Math.max(0, now - t0);
-    let p;
-    if (finishStart === null) {
-      // Time alone carries the bar to 90%; only the real page load unlocks the rest.
-      const t = Math.min(1, elapsed / FILL_TIME);
-      p = 90 * (1 - Math.pow(1 - t, 2));
-      if (loaded && t === 1) { finishStart = now; finishFrom = p; }
+
+    // Take out the time spent sitting at each pause the bar has reached.
+    let active = elapsed;
+    for (const st of stalls) {
+      if (active <= st.time) break;
+      active = Math.max(st.time, active - st.ms);
     }
-    if (finishStart !== null) {
-      p = finishFrom + (100 - finishFrom) * Math.min(1, (now - finishStart) / FINISH_TIME);
-    }
+    const t = Math.min(1, active / FILL_TIME);
+    let p = 100 * (1 - Math.pow(1 - t, EASE));
+    // If the page itself hasn't finished loading yet, hold just short of 100%.
+    if (!loaded) p = Math.min(p, 99);
 
     p = Math.min(100, Math.max(0, p));
     const pct = Math.floor(p);
