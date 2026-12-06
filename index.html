@@ -58,6 +58,25 @@
 <body>
 
 <!-- ═══════════════════════════════════════════════════════════ -->
+<!--  LOADER (js/loader.js)                                      -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div id="loader" aria-hidden="true">
+  <div class="loader-orb loader-orb-green"></div>
+  <div class="loader-orb loader-orb-blue"></div>
+  <div class="loader-core">
+    <p class="loader-logo">IMQB</p>
+    <p class="loader-name">Ian Marcus Q. Breganza</p>
+    <div class="loader-progress">
+      <div class="loader-track"><div class="loader-fill"></div></div>
+      <span class="loader-pct"><span id="loader-num">0</span>%</span>
+    </div>
+    <ul id="loader-log" class="loader-log"></ul>
+  </div>
+</div>
+<script src="js/roster.js"></script>
+<script src="js/loader.js"></script>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
 <!--  NAV                                                        -->
 <!-- ═══════════════════════════════════════════════════════════ -->
 <nav id="navbar" class="nav-blur fixed top-0 left-0 right-0 z-50 border-b border-border">
@@ -461,8 +480,16 @@
   <p class="mt-1 opacity-50">Built with HTML & Tailwind CSS</p>
 </footer>
 
+<!-- Back to top (shown near the bottom of the page) -->
+<button id="to-top" class="to-top" type="button" aria-label="Back to top" tabindex="-1">
+  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"/>
+  </svg>
+</button>
+
 <!-- Scripts -->
 <script src="js/app.js"></script>
+<script src="js/agents.js"></script>
 
 </body>
 </html>

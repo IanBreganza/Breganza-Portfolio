@@ -306,3 +306,242 @@ body::before {
   0%, 100% { transform: translateY(30px); }
   50%       { transform: translateY(-30px); }
 }
+
+/* ── AI agents building the page (js/agents.js) ──────────── */
+/* !important so older styles (like .reveal.visible) can't show a piece before its agent builds it */
+.bp { opacity: 0 !important; }
+.agent-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 40; /* page agents work under the navbar (z-50) */
+  pointer-events: none;
+  overflow: hidden;
+}
+.agent-layer-pinned { z-index: 60; } /* agents building the navbar itself sit above it */
+.agent-stage { position: absolute; top: 0; left: 0; will-change: transform; }
+.agent-cursor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 2px;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
+  transition: opacity 0.4s ease;
+}
+.agent-cursor.idle { opacity: 0; }
+.agent-cursor span {
+  margin-top: 14px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--agent);
+  color: #0d1117;
+  font: 600 10px/1.4 'Inter', sans-serif;
+  white-space: nowrap;
+}
+.agent-box {
+  position: absolute;
+  border: 1.5px dashed var(--agent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--agent) 6%, transparent);
+  transform-origin: top left;
+}
+.agent-ghost { visibility: hidden; }
+
+/* ── Loading screen (js/loader.js) ───────────────────────── */
+.is-loading, .is-loading body { overflow: hidden; }
+#loader {
+  --p: 0;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: #0d1117;
+  overflow: hidden;
+  clip-path: circle(150% at 50% 50%);
+  transition: clip-path 0.7s cubic-bezier(0.7, 0, 0.2, 1);
+}
+#loader.is-leaving { clip-path: circle(0% at 50% 50%); }
+
+/* Same glowing orbs as the hero, so the loader feels like part of the site. */
+.loader-orb {
+  position: absolute;
+  width: clamp(220px, 32vw, 420px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.3;
+  animation: orbFloat 8s ease-in-out infinite;
+}
+.loader-orb-green { top: -10%; left: -8%; background: #4ade80; }
+.loader-orb-blue  { bottom: -12%; right: -8%; background: #60a5fa; animation-delay: 2s; }
+
+.loader-core {
+  position: relative;
+  width: min(340px, calc(100vw - 32px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.loader-logo {
+  font: 800 clamp(52px, 10vw, 96px)/1 "Orbitron", sans-serif;
+  letter-spacing: 0.06em;
+  background: linear-gradient(135deg, #4ade80 0%, #4ade80 35%, #60a5fa 70%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.loader-name {
+  margin-top: 10px;
+  color: #94a3b8;
+  font: 500 11px "Inter", sans-serif;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+}
+
+.loader-progress {
+  width: 100%;
+  margin-top: 28px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.loader-track {
+  flex: 1;
+  height: 3px;
+  border-radius: 999px;
+  background: #21293a;
+  overflow: hidden;
+}
+.loader-fill {
+  width: calc(var(--p) * 1%);
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #4ade80, #60a5fa);
+  box-shadow: 0 0 12px rgba(74, 222, 128, 0.6);
+  transition: box-shadow 0.3s ease;
+}
+#loader.is-done .loader-fill { box-shadow: 0 0 22px rgba(96, 165, 250, 0.95); }
+.loader-pct {
+  min-width: 4ch;
+  text-align: right;
+  color: #e2e8f0;
+  font: 600 12px "Orbitron", sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Agent boot log: newest line at the bottom, older lines fade out above. */
+.loader-log {
+  width: 100%;
+  height: 100px;
+  margin-top: 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+  text-align: left;
+  color: #64748b;
+  font: 400 12px/20px ui-monospace, "Cascadia Code", Consolas, monospace;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 70%);
+  mask-image: linear-gradient(to bottom, transparent, #000 70%);
+}
+.loader-log li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  animation: logIn 0.25s ease both;
+}
+.loader-log i {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 0 8px var(--c);
+}
+.loader-log b { color: var(--c); font-weight: 500; }
+.loader-log span { margin-left: auto; color: #4ade80; }
+@keyframes logIn { from { opacity: 0; transform: translateY(6px); } }
+
+/* Hero finale: agents exploding into the orbs */
+.orb-pending { visibility: hidden; }
+.agent-ring {
+  position: absolute;
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  border: 2px solid var(--agent);
+  box-shadow: 0 0 30px var(--agent), inset 0 0 30px var(--agent);
+}
+.agent-spark {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--agent);
+  box-shadow: 0 0 10px var(--agent);
+}
+.agent-comet {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--agent);
+  box-shadow: 0 0 18px 6px var(--agent), 0 0 50px 12px var(--agent);
+}
+
+/* Text caret shown while an agent types (Google Docs style) */
+.agent-caret {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--agent);
+  box-shadow: 0 0 6px var(--agent);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+.agent-caret.on { opacity: 1; }
+.agent-caret.on.blink { animation: caretBlink 0.5s steps(1) infinite; }
+@keyframes caretBlink { 50% { opacity: 0; } }
+
+/* ── Back to top button ──────────────────────────────────── */
+.to-top {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 45; /* under the navbar and the agent cursors */
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #161b27;
+  border: 1px solid rgba(74, 222, 128, 0.35);
+  color: #4ade80;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4), 0 0 16px rgba(74, 222, 128, 0.15);
+  opacity: 0;
+  transform: translateY(16px) scale(0.9);
+  pointer-events: none;
+  transition: opacity 0.3s ease, transform 0.3s ease, background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+.to-top.show {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+.to-top:hover {
+  background: linear-gradient(135deg, #4ade80, #22c55e);
+  color: #0d1117;
+  box-shadow: 0 8px 28px rgba(74, 222, 128, 0.35);
+  transform: translateY(-2px);
+}
+.to-top:focus-visible { outline: 2px solid #60a5fa; outline-offset: 3px; }
+
+@media (max-width: 640px) {
+  .to-top { right: 16px; bottom: 16px; width: 44px; height: 44px; }
+}

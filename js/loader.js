@@ -1,0 +1,109 @@
+// ── Loading screen ───────────────────────────────────────────────
+// The IMQB logo with a slim gradient progress line, and a small log of the
+// agents (js/roster.js) coming online one by one. At 100% the screen closes
+// into a circle at the center to reveal the site. window.pageReady resolves at
+// that moment, so the agents (js/agents.js) only start building once the site
+// is visible.
+(() => {
+  let resolveReady;
+  window.pageReady = new Promise(r => { resolveReady = r; });
+
+  const loader = document.getElementById('loader');
+  if (!loader) return resolveReady();
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    loader.remove();
+    return resolveReady();
+  }
+
+  const root   = document.documentElement;
+  const num    = document.getElementById('loader-num');
+  const log    = document.getElementById('loader-log');
+  const roster = window.AGENT_ROSTER || [];
+  root.classList.add('is-loading');
+
+  // Lock scrolling while the loader is up. The CSS overflow lock alone can be
+  // bypassed (browser scroll restoration on reload, a #link in the address bar,
+  // some wheels, touch and keys), so block those inputs and pin the page to the top.
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  scrollTo(0, 0);
+  const SCROLL_KEYS = new Set([' ', 'PageUp', 'PageDown', 'Home', 'End', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
+  const block    = e => e.preventDefault();
+  const blockKey = e => { if (SCROLL_KEYS.has(e.key)) e.preventDefault(); };
+  const pinTop   = () => { if (scrollY || scrollX) scrollTo(0, 0); };
+  addEventListener('wheel', block, { passive: false });
+  addEventListener('touchmove', block, { passive: false });
+  addEventListener('keydown', blockKey);
+  addEventListener('scroll', pinTop);
+  const unlockScroll = () => {
+    root.classList.remove('is-loading');
+    removeEventListener('wheel', block);
+    removeEventListener('touchmove', block);
+    removeEventListener('keydown', blockKey);
+    removeEventListener('scroll', pinTop);
+  };
+
+  const FILL_TIME   = 1300; // 0 → 90%
+  const FINISH_TIME = 220;  // 90 → 100% once the page has loaded
+  const t0 = performance.now();
+  let loaded = false;
+  let finishStart = null, finishFrom = 0;
+  let online = 0;
+  addEventListener('load', () => { loaded = true; });
+  setTimeout(() => { loaded = true; }, 4000); // never hang on a slow asset
+
+  // Change the number by editing its existing text node. Replacing it would make
+  // the Tailwind CDN rebuild all its CSS on every frame and freeze the counter.
+  const setText = (el, text) => { el.firstChild.data = text; };
+
+  function logLine(html, color) {
+    const li = document.createElement('li');
+    li.style.setProperty('--c', color);
+    li.innerHTML = html;
+    log.appendChild(li);
+  }
+
+  // Progress is worked out from the clock, not from frame counts, so it keeps
+  // its pace even if the browser is busy and drops frames.
+  function tick(now) {
+    // A frame's timestamp can be slightly earlier than t0, so never go below 0.
+    const elapsed = Math.max(0, now - t0);
+    let p;
+    if (finishStart === null) {
+      // Time alone carries the bar to 90%; only the real page load unlocks the rest.
+      const t = Math.min(1, elapsed / FILL_TIME);
+      p = 90 * (1 - Math.pow(1 - t, 2));
+      if (loaded && t === 1) { finishStart = now; finishFrom = p; }
+    }
+    if (finishStart !== null) {
+      p = finishFrom + (100 - finishFrom) * Math.min(1, (now - finishStart) / FINISH_TIME);
+    }
+
+    p = Math.min(100, Math.max(0, p));
+    const pct = Math.floor(p);
+    loader.style.setProperty('--p', p);
+    setText(num, String(pct));
+
+    // Bring agents online evenly between 0% and 90%.
+    const due = roster.length ? Math.min(roster.length, Math.floor(pct / (90 / roster.length))) : 0;
+    while (online < due) {
+      const a = roster[online++];
+      logLine(`<i></i><b>${a.name}</b><span>online</span>`, a.color);
+    }
+
+    if (p >= 100) finish();
+    else requestAnimationFrame(tick);
+  }
+
+  function finish() {
+    logLine('<i></i>all agents online, building site', '#e2e8f0');
+    loader.classList.add('is-done');           // progress line flares
+    setTimeout(() => {
+      loader.classList.add('is-leaving');      // screen closes into the center
+      unlockScroll();
+      resolveReady();
+      setTimeout(() => loader.remove(), 750);
+    }, 450);
+  }
+
+  requestAnimationFrame(tick);
+})();

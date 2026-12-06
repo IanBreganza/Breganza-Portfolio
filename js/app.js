@@ -489,6 +489,28 @@ document.getElementById('contact-form').addEventListener('submit', async functio
   }
 });
 
+// ── Back to top ──────────────────────────────────────────────────
+// Shown while the Contact section or the footer is on screen.
+(() => {
+  const btn = document.getElementById('to-top');
+  const zones = ['#contact', 'footer'].map(s => document.querySelector(s)).filter(Boolean);
+  if (!btn || !zones.length) return;
+
+  const visible = new Set();
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => (e.isIntersecting ? visible.add(e.target) : visible.delete(e.target)));
+    const show = visible.size > 0;
+    btn.classList.toggle('show', show);
+    btn.tabIndex = show ? 0 : -1; // keep it out of keyboard focus while hidden
+  }, { threshold: 0.15 });
+  zones.forEach(z => io.observe(z));
+
+  btn.addEventListener('click', () => {
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+  });
+})();
+
 // ── Init ─────────────────────────────────────────────────────────
 syncBreganzaToOrbs();
 loadProjects();
