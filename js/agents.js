@@ -8,6 +8,27 @@
   // The team is listed in js/roster.js (shared with the loading screen).
   const AGENTS = window.AGENT_ROSTER.map(a => ({ ...a }));
 
+  // ── Fast-forward ──
+  // Everything the agents do runs on one clock that can run 4x real time
+  // (the ⏩ button, or Space). Their animations get the same playback rate,
+  // waits are shortened, and frame-by-frame work (typing, tracing) reads
+  // clock() instead of the real time.
+  let speed = 1, realBase = performance.now(), virtBase = realBase;
+  const clock = () => virtBase + (performance.now() - realBase) * speed;
+  const running = new Set(); // animations started while the clock may be fast
+  const animate = Element.prototype.animate;
+  Element.prototype.animate = function (...args) {
+    const anim = animate.apply(this, args);
+    anim.playbackRate = speed;
+    running.add(anim);
+    anim.finished.catch(() => {}).finally(() => running.delete(anim));
+    return anim;
+  };
+  function setSpeed(s) {
+    virtBase = clock(); realBase = performance.now(); speed = s;
+    running.forEach(anim => { anim.playbackRate = s; });
+  }
+
   // Each piece an agent builds is marked in the HTML with data-build="<role>",
   // and the role matches the specialist's role in roster.js.
   const TARGETS = '[data-build]';
@@ -26,10 +47,11 @@
 
   let recheck = null;
   function dispatch() {
-    // Jobs in a tab that is closed (or a detail panel that was swapped out) wait until it is shown again.
-    // (Background jobs, like detail entries built behind the scenes, go ahead regardless.)
-    const ready = jobs.filter(j => j.background || !hidden(j.el));
-    const order = [...ready.filter(j => !offscreen(j.el)), ...ready.filter(j => offscreen(j.el))];
+    // Every job goes ahead, even one in a tab you've since left: a tab's jobs
+    // only exist once it has been opened, and leaving doesn't stop its build
+    // (its agents just step out of view, see "Out of sight, out of view").
+    // What you're looking at goes first.
+    const order = [...jobs.filter(j => !offscreen(j.el)), ...jobs.filter(j => offscreen(j.el))];
     for (const job of order) {
       const a = agentFor(job);
       if (!a) continue; // its agent is busy; the job waits
@@ -65,8 +87,9 @@
     }
     const helpers = team.filter(a => a.helper).length;
     // Everyone of this kind is busy somewhere you can no longer see: call in a helper.
-    // A crew calls in as many backups as it has members.
-    return (onScreen || job.background) && (job.crew || helpers < MAX_HELPERS) ? spawnHelper(team) : null;
+    // A crew calls in as many backups as it has members. (A tab you've left
+    // gets helpers too, so its build doesn't wait for the one you're on.)
+    return (onScreen || job.background || hidden(job.el)) && (job.crew || helpers < MAX_HELPERS) ? spawnHelper(team) : null;
   }
 
   // Helpers get made-up names, random every visit: spare pods for Pod 042,
@@ -316,6 +339,7 @@
     el.tabIndex = -1;
   }
   function markBuilt(el) {
+    if (el.dataset.i) el.closest('[id$="-menu"]')?.rowBuilt?.(+el.dataset.i); // a link may be waiting on it
     UNBUILT.delete(el);
     el.style.opacity = '';
     delete el.dataset.unbuilt;
@@ -466,10 +490,11 @@
     // a little faster than people read. Very long cards are capped so they don't drag.
     const duration = Math.min(6000, Math.max(400, total * 16)) * pace;
     let i = 0, typed = 0;
-    let t0 = performance.now();
+    let t0 = clock();
 
     await new Promise(resolve => {
       function frame(now) {
+        now = clock();
         // Out of sight (its tab closed, or its entry swapped out of the detail
         // panel), the typing carries on behind the scenes; the agent itself
         // steps out of view (see "Out of sight, out of view").
@@ -479,7 +504,7 @@
         const boxes = parts[i] ? unbuilt(parts[i]) : [];
         if (boxes.length) {
           return drawControls(a, boxes, pace).then(() => {
-            t0 += performance.now() - now;
+            t0 += clock() - now;
             requestAnimationFrame(frame);
           });
         }
@@ -566,9 +591,10 @@
     };
     wake(a);
     await moveTo(a, ...at(0), 450 * paceOf(path));
-    const t0 = performance.now();
+    const t0 = clock();
     await new Promise(resolve => {
       function frame(now) {
+        now = clock();
         const t = Math.min(1, (now - t0) / ms);
         const l = len * t;
         path.style.strokeDashoffset = `${(len + HIDE_PAD) * (1 - t)}`;
@@ -801,9 +827,9 @@
             a.focus = lines[i][0].home; // waiting by its line counts as being there
             if (i > 0) {
               const prev = await started[i - 1]; // when the row above started
-              await sleep(Math.max(0, prev + beat - performance.now()));
+              await sleep(Math.max(0, prev + beat - clock()));
             }
-            started[i].go(performance.now());
+            started[i].go(clock());
             try { await typeIn(a, card, lines[i]); }
             catch { finishText(lines[i]); }
           }
@@ -849,7 +875,7 @@
   // become the hero's green and blue orbs.
   const NAME = document.querySelector('#home h1 .gradient-text');
   const ORBS = { left: document.getElementById('orb-green'), right: document.getElementById('orb-blue') };
-  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const sleep = ms => new Promise(r => setTimeout(r, ms / speed));
 
   function heroFinale(leadDone) {
     if (!NAME) return Object.values(ORBS).forEach(o => o?.classList.remove('orb-pending'));
@@ -899,10 +925,11 @@
 
     // Type toward each other at the same time.
     const total = word.length;
-    const t0 = performance.now();
+    const t0 = clock();
     let typed = 0;
     await new Promise(resolve => {
       function frame(now) {
+        now = clock();
         const want = Math.min(total, Math.ceil(total * (now - t0) / 900));
         while (typed < want) {
           if (typed % 2 === 0) { left.data += rest.data[0]; rest.data = rest.data.slice(1); }
@@ -1031,6 +1058,54 @@
     });
   }
   setInterval(syncAll, 120);
+
+  // The fast-forward button: in the header beside the sound toggle (on wide
+  // screens it floats in the margin under it, clear of the page). It shows
+  // until the agents have built the whole site. A press (or Space) switches
+  // them to 4x, and another back to normal. It never switches itself off, so
+  // it holds through later tabs; a page refresh starts over at normal speed.
+  const ff = document.createElement('button');
+  ff.type = 'button';
+  ff.className = 'ff-toggle';
+  ff.hidden = true;
+  ff.setAttribute('aria-pressed', 'false');
+  ff.setAttribute('aria-label', 'Fast-forward the build, 4x (Space)');
+  ff.title = 'Fast-forward ×4 (Space)';
+  ff.innerHTML = `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+      <path d="M3 5l9 7-9 7zM12 5l9 7-9 7z" fill="currentColor"/></svg>
+    <span class="ff-label">Fast-forward</span><b>×4</b>`;
+  document.getElementById('sfx-toggle')?.before(ff);
+  const setFF = on => {
+    setSpeed(on ? 4 : 1);
+    ff.setAttribute('aria-pressed', String(on));
+    ff.querySelector('.ff-label').textContent = on ? 'Fast-forwarding' : 'Fast-forward';
+    window.sfx?.play('select');
+  };
+  const toggleFF = () => setFF(speed === 1);
+  ff.addEventListener('click', toggleFF);
+  // Working, until the whole site is built: an intro is playing, an agent is
+  // busy, a job is waiting, or anything anywhere isn't built yet, on any tab,
+  // opened or not (a tab is built the first time it's opened).
+  const working = () => !document.documentElement.classList.contains('is-loading') && (
+    !!document.querySelector('.decoy')
+    || AGENTS.some(a => a.busy)
+    || jobs.length > 0
+    || !!document.querySelector('.bp, .agent-ghost, [data-unbuilt]'));
+  setInterval(() => {
+    const show = working();
+    if (show === !ff.hidden) return;
+    ff.hidden = !show;
+    if (show) ff.animate([{ opacity: 0, transform: 'scale(.8)' }, { opacity: 1, transform: 'none' }], { duration: 200, easing: 'ease-out' });
+  }, 250);
+  // Space toggles it too (not while typing in the contact form).
+  let spaceHandled = false;
+  addEventListener('keydown', e => {
+    if (e.key !== ' ' || ff.hidden || e.repeat || e.target.closest?.('input, textarea, select')) return;
+    e.preventDefault(); // no scrolling, and no "clicking" whatever has focus
+    spaceHandled = true;
+    toggleFF();
+  });
+  addEventListener('keyup', e => { if (e.key === ' ' && spaceHandled) { e.preventDefault(); spaceHandled = false; } });
   document.addEventListener('tabchange', e => syncAll(e.detail.animate));
 
   // ── Detail entries built on first view ──
@@ -1056,6 +1131,31 @@
   // Hide every piece now, but only start building once the loading screen is gone.
   const pieces = [...document.querySelectorAll(TARGETS)];
   pieces.forEach(el => el.classList.add('bp'));
+
+  // An entry can't be opened before the agents have built its row in the list:
+  // not by click or arrow key (data-unbuilt), and not by a link either
+  // (#skills/concepts). A link to one that isn't built yet shows the first
+  // entry for now and opens the linked one the moment its row is built
+  // (unless another has been picked by then).
+  for (const host of document.querySelectorAll('[id$="-menu"]')) {
+    if (!host.menuSelect) continue;
+    const rows = [...host.querySelectorAll('.menu-list .menu-item[data-i]')];
+    const built = i => rows[i] && !rows[i].hasAttribute('data-unbuilt') && !rows[i].closest('.bp');
+    const select = host.menuSelect;
+    let waiting = null;
+    host.menuSelect = (i, animate) => {
+      if (built(i)) { waiting = null; return select(i, animate); }
+      waiting = i;
+    };
+    host.rowBuilt = i => {
+      if (i !== waiting) return;
+      waiting = null;
+      queueMicrotask(() => { select(i); host.menuRemember?.(i); });
+    };
+    // Opened from a link before anything was built: start on the first entry.
+    const linked = rows.findIndex(b => b.getAttribute('aria-current') === 'true');
+    if (linked > 0) { select(0, false); waiting = linked; }
+  }
   document.querySelectorAll('path[data-draw]').forEach(hideStroke);
   // The hero orbs stay hidden until the Breganza duet creates them, and
   // "Breganza" itself is left blank for the duet (Pod 042 types around it).
@@ -1212,6 +1312,9 @@
     const place = (a, x, y) => {
       if (!a) return;
       wake(a);
+      // Never so far right that its name tag runs off the screen (on a phone,
+      // the window's right edge is close to the screen's).
+      x = Math.min(x, sx(a) + document.documentElement.clientWidth - a.el.offsetWidth - 4);
       a.x = x; a.y = y;
       a.el.style.transform = `translate(${x}px, ${y}px)`;
     };
@@ -1255,6 +1358,10 @@
     stage.appendChild(ping);
     for (const [k, line] of ['visitor detected', `stashing ${intro.file.split(' / ').pop()}…`, 'new job: portfolio.build'].entries()) {
       ping.textContent = line;
+      // Keep the bubble on screen: under Pod 042 if it fits, else pulled in
+      // from the right edge (on a phone, Pod 042 sits near it).
+      const edge = sx(pod) + document.documentElement.clientWidth - 8;
+      ping.style.left = `${Math.max(sx(pod) + 8, Math.min(pod.x, edge - ping.offsetWidth))}px`;
       if (k === 2) window.sfx?.play('select');
       await sleep(k === 2 ? 900 : 650);
     }
@@ -1468,9 +1575,10 @@
   // Count a row's percentage (its <em>) and meter up to pct, easing out.
   function fillBar(row, pct, ms = 900) {
     const em = row.querySelector('em'), bar = row.querySelector('.decoy-meter i');
-    const t0 = performance.now();
+    const t0 = clock();
     return new Promise(done => {
       const tick = now => {
+        now = clock();
         const t = Math.min(1, (now - t0) / ms), eased = 1 - (1 - t) ** 3;
         em.textContent = `${Math.round(pct * eased)}%`;
         bar.style.width = `${pct * eased}%`;
