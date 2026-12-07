@@ -405,6 +405,9 @@ body::after {
   width: 6px;
   height: 6px;
   background: #60a5fa;
+  /* --dot: 0 until an agent stamps it in (js/agents.js, stampBullet). */
+  scale: var(--dot, 1);
+  transition: scale 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
 }
 
 /* ── Home (title screen) ── */

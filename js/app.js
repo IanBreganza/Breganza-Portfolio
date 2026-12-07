@@ -440,7 +440,7 @@ function loadSkills() {
         <h3 class="detail-title">${c.label}</h3>
       </div>
       <div class="detail-rule"></div>
-      <ul class="skill-grid" data-typist>${c.names.map(n => `<li>${n}</li>`).join('')}</ul>`,
+      <ul class="skill-grid" data-typist-shared>${c.names.map(n => `<li data-typist>${n}</li>`).join('')}</ul>`,
   });
 }
 

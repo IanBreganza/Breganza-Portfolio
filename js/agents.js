@@ -323,6 +323,7 @@
     else el.removeAttribute('tabindex');
   }
   const FIELD = 'input[placeholder], textarea[placeholder]';
+  const BULLETS = '.detail-list li, .skill-grid li'; // squares stamped in by agents (stampBullet)
   function hideText(card) {
     const mine = el => el.closest('.bp') === card;
     const walker = document.createTreeWalker(card, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, {
@@ -363,7 +364,7 @@
     // Its rules and bullets are drawn by agents too (typeCard): hidden from the
     // start, with the text, so they never flash up before the card is built.
     card.querySelectorAll('.detail-rule').forEach(rule => { if (mine(rule)) rule.style.clipPath = 'inset(0 100% 0 0)'; });
-    card.querySelectorAll('.detail-list li').forEach(li => { if (mine(li)) li.style.setProperty('--dot', 0); });
+    card.querySelectorAll(BULLETS).forEach(li => { if (mine(li)) li.style.setProperty('--dot', 0); });
     return parts;
   }
 
@@ -631,7 +632,7 @@
     if (parts.length && card.querySelector('[data-typist]')) return typeBlocks(card, parts, background);
     drawRules(card, background);
     if (!parts.length) return;
-    card.querySelectorAll('.detail-list li').forEach(li => li.style.setProperty('--dot', 1));
+    card.querySelectorAll(BULLETS).forEach(li => li.style.setProperty('--dot', 1));
     submit({ el: card, role: 'typist', background, run: t => typeIn(t, card, parts), fallback: () => finishText(parts) });
   }
 
@@ -665,11 +666,12 @@
 
   // A bullet list's squares (li::before, sized by --dot) start at nothing (set
   // by hideText); each line's typist stamps its square in just before typing
-  // the line (typeBlocks).
+  // the line (typeBlocks). The square is 6px, at the item's left edge: either
+  // placed from the top (a role's bullets) or centred in the row (the skills).
   async function stampBullet(a, li) {
     const r = pageRect(li, a), pace = paceOf(li);
-    const fontSize = parseFloat(getComputedStyle(li).fontSize);
-    await moveTo(a, r.x + 3, r.y + 0.6 * fontSize + 3, 300 * pace);
+    const top = parseFloat(getComputedStyle(li, '::before').top);
+    await moveTo(a, r.x + 3, Number.isNaN(top) ? r.y + r.h / 2 : r.y + top + 3, 300 * pace);
     press(a, [1, 0.85, 1], { duration: 160 });
     li.style.setProperty('--dot', 1);
     await sleep(160 * pace);
@@ -758,7 +760,7 @@
             const li = keyOf.get(block);
             a.focus = block[0].home; // waiting by its block counts as being there
             await gate(block);
-            if (li?.matches('.detail-list li')) await stampBullet(a, li);
+            if (li?.matches(BULLETS)) await stampBullet(a, li);
             try { await typeIn(a, card, block); } catch { finishText(block); }
             done.get(block).go();
           }
