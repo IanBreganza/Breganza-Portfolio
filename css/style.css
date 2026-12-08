@@ -151,6 +151,108 @@ body::after {
 .sfx-toggle[aria-pressed="true"] .sfx-icon-off { display: none; }
 .sfx-toggle[aria-pressed="true"] .sfx-icon-on { display: block; }
 
+/* ── Burger (phones) ──
+   Three gradient bars that fold into an X while the drawer is open. */
+.menu-burger {
+  display: none;
+  flex: none;
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #21293a;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.menu-burger span {
+  position: absolute;
+  left: 9px;
+  right: 9px;
+  height: 2px;
+  background: linear-gradient(90deg, #4ade80, #60a5fa);
+  transition: top 0.2s ease, transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.15s ease, right 0.2s ease;
+}
+.menu-burger span:nth-child(1) { top: 11px; }
+.menu-burger span:nth-child(2) { top: 16px; right: 15px; }
+.menu-burger span:nth-child(3) { top: 21px; }
+.menu-burger:hover { border-color: #4ade80; }
+.menu-burger:focus-visible { outline: 2px solid #60a5fa; outline-offset: 2px; }
+.menu-burger[aria-expanded="true"] { border-color: rgba(74, 222, 128, 0.5); box-shadow: 0 0 12px rgba(74, 222, 128, 0.2); }
+.menu-burger[aria-expanded="true"] span:nth-child(1) { top: 16px; transform: rotate(45deg); }
+.menu-burger[aria-expanded="true"] span:nth-child(2) { opacity: 0; right: 9px; }
+.menu-burger[aria-expanded="true"] span:nth-child(3) { top: 16px; transform: rotate(-45deg); }
+
+/* Dims the page under the open drawer; a tap on it closes the drawer. */
+.menu-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 49; /* under the navbar (z-50) */
+  background: rgba(5, 8, 12, 0.6);
+  animation: scrimIn 0.25s ease-out;
+}
+.menu-scrim[hidden] { display: none; }
+@keyframes scrimIn { from { opacity: 0; } }
+
+@media (max-width: 767px) {
+  .menu-logo { margin-right: auto; }
+  .menu-burger { display: block; }
+
+  /* The tab bar becomes a drawer under the header: one numbered row per tab,
+     numbered like the screens' kickers (00 Home, 01 About, ...). Closed, it is
+     not laid out at all, so the agents build its rows the first time it opens. */
+  .menu-tabs {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    display: none;
+    flex-direction: column;
+    gap: 0;
+    padding: 6px 0 10px;
+    overflow: visible;
+    background: rgba(13, 17, 23, 0.97);
+    border-bottom: 1px solid #21293a;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+    counter-reset: tab -1;
+  }
+  #navbar[data-open] .menu-tabs {
+    display: flex;
+    animation: drawerIn 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  /* Accent corners, like the menu panels */
+  .menu-tabs::before,
+  .menu-tabs::after {
+    content: '';
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    pointer-events: none;
+  }
+  .menu-tabs::before { top: 0; left: 0; border-top: 2px solid #4ade80; border-left: 2px solid #4ade80; }
+  .menu-tabs::after  { bottom: -1px; right: 0; border-bottom: 2px solid #60a5fa; border-right: 2px solid #60a5fa; }
+
+  .menu-tab {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 22px;
+    font-size: 12px;
+    letter-spacing: 0.22em;
+  }
+  .menu-tab::before {
+    counter-increment: tab;
+    content: counter(tab, decimal-leading-zero);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: #4a5568;
+  }
+  .menu-tab::after { content: '›'; margin-left: auto; font-size: 16px; letter-spacing: 0; opacity: 0.35; }
+  .menu-tab[aria-current="page"]::before { color: rgba(13, 17, 23, 0.55); }
+  .menu-tab[aria-current="page"]::after  { opacity: 0.8; }
+}
+/* Unrolls from the top. A clip, not a slide, so the rows never move while
+   the agents measure them for their selection boxes. */
+@keyframes drawerIn { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+@media (min-width: 768px) { .menu-scrim { display: none; } }
+
 /* ── Screens ── */
 /* Fast-forward (js/agents.js): beside the sound toggle while the agents work.
    Off, it pulses to be noticed; on, it stays lit. Press again to turn it off. */

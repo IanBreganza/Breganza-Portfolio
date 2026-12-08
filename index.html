@@ -74,7 +74,7 @@
   <header id="navbar" class="menu-header nav-blur">
     <div class="menu-header-inner">
       <a href="#home" class="menu-logo font-display gradient-text" data-build="lead">IMQB</a>
-      <nav class="menu-tabs" aria-label="Sections">
+      <nav id="menu-tabs" class="menu-tabs" aria-label="Sections">
         <a href="#home"         class="menu-tab" data-tab="home"         data-build="navbar">Home</a>
         <a href="#about"        class="menu-tab" data-tab="about"        data-build="navbar">About</a>
         <a href="#projects"     class="menu-tab" data-tab="projects"     data-build="navbar">Projects</a>
@@ -91,9 +91,14 @@
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5L6 9H3v6h3l5 4V5zM16 9l6 6M22 9l-6 6"/>
         </svg>
       </button>
+      <!-- Phones: the tabs fold into a drawer behind this button (js/app.js). -->
+      <button id="menu-toggle" class="menu-burger sfx-hover" type="button" aria-expanded="false" aria-controls="menu-tabs" aria-label="Open menu" data-build="navbar">
+        <span></span><span></span><span></span>
+      </button>
     </div>
     <div class="edge-line edge-line-bottom" data-build="line"></div>
   </header>
+  <div class="menu-scrim" hidden></div>
 
   <main class="menu-main">
 

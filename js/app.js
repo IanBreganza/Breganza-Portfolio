@@ -607,6 +607,27 @@ function route(animate = true) {
 }
 addEventListener('hashchange', () => route());
 
+// ── Burger (phones): the tabs fold into a drawer under the header ─
+// Open state is an attribute, not a class: class changes rebuild the Tailwind CDN's CSS.
+const NAVBAR = document.getElementById('navbar');
+const BURGER = document.getElementById('menu-toggle');
+const SCRIM  = document.querySelector('.menu-scrim');
+function setMenu(open) {
+  if (NAVBAR.hasAttribute('data-open') === open) return;
+  NAVBAR.toggleAttribute('data-open', open);
+  SCRIM.hidden = !open;
+  BURGER.setAttribute('aria-expanded', String(open));
+  BURGER.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+}
+BURGER.addEventListener('click', () => setMenu(!NAVBAR.hasAttribute('data-open'))); // sfx.js plays the click
+SCRIM.addEventListener('click', () => setMenu(false));
+document.getElementById('menu-tabs').addEventListener('click', e => { if (e.target.closest('.menu-tab')) setMenu(false); });
+document.addEventListener('tabchange', () => setMenu(false));
+addEventListener('keydown', e => {
+  if (e.key === 'Escape' && NAVBAR.hasAttribute('data-open')) { setMenu(false); BURGER.focus(); }
+});
+matchMedia('(min-width: 768px)').addEventListener('change', e => { if (e.matches) setMenu(false); });
+
 // ── Keyboard: ←/→ (or Q/E) switch tabs, ↑/↓ move the cursor, M toggles sound ─
 addEventListener('keydown', e => {
   if (e.altKey || e.ctrlKey || e.metaKey || e.target.closest('input, textarea, select')) return;
