@@ -220,7 +220,7 @@ const ABOUT = [
   },
   {
     label: 'The Next Chapter',
-    text: 'Building U-BIOMS showed me how much research work is still waiting for the right tools, so I started proposing new projects to the team. That is when I learned that to lead a project, and to have the work credited to me as its project leader, I would need a master\'s degree. So I applied to the Master of Science in Computer Science program at UPLB, and I got in, as a <em class="text-text-primary">DOST-ASTHRDP</em> scholar. The scholarship requires full-time study, so in October 2026 I stepped away from the team to become a full-time student again. Classes start on January 18, 2027, and I am coming back to build the projects I proposed, and lead them this time.',
+    text: 'Building U-BIOMS showed me how much research work is still waiting for the right tools, so I started proposing new projects to the team. That is when I learned that to lead a project, and to have the work credited to me as its project leader, I would need a master\'s degree. So I applied to the Master of Science in Computer Science program at UPLB, and I got in. In October 2026 I stepped away from the team to become a full-time student again. Classes start on January 18, 2027, and I am coming back to build the projects I proposed, and lead them this time.',
   },
 ];
 
@@ -348,7 +348,7 @@ function loadAbout() {
       <p class="detail-text" data-typist>
         I'm a Computer Science graduate from <span class="text-text-primary font-medium">National University Laguna</span>,
         with a focus on ML/AI engineering and full-stack web development, and an incoming
-        <span class="text-text-primary font-medium">MS Computer Science</span> student and DOST-ASTHRDP scholar at UPLB, starting January 2027.
+        <span class="text-text-primary font-medium">MS Computer Science</span> student at UPLB, starting January 2027.
         I grew up in <span class="text-text-primary font-medium">Los Baños, Laguna</span>, a town at the foot of
         Mount Makiling, known for its blend of nature, research, and the culture shaped by UPLB.
       </p>
